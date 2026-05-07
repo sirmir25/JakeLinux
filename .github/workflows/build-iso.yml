@@ -1,0 +1,68 @@
+name: Build JakeLinux ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build ISO with archiso
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize pacman keyring
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+
+      - name: Update system and install archiso
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm archiso curl
+
+      - name: Set up loop devices
+        run: |
+          modprobe loop 2>/dev/null || true
+          for i in $(seq 0 7); do
+            mknod -m 660 /dev/loop${i} b 7 ${i} 2>/dev/null || true
+          done
+
+      - name: Set SOURCE_DATE_EPOCH for reproducible builds
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      - name: Create resolv.conf symlink
+        run: |
+          rm -f airootfs/etc/resolv.conf
+          ln -sf /run/systemd/resolve/stub-resolv.conf airootfs/etc/resolv.conf
+
+      - name: Create systemd service symlinks
+        run: |
+          mkdir -p airootfs/etc/systemd/system/multi-user.target.wants
+          ln -sf /usr/lib/systemd/system/NetworkManager.service \
+            airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -sf /usr/lib/systemd/system/gdm.service \
+            airootfs/etc/systemd/system/multi-user.target.wants/gdm.service
+          ln -sf ../pacman-init.service \
+            airootfs/etc/systemd/system/multi-user.target.wants/pacman-init.service
+          ln -sf /usr/lib/systemd/system/gdm.service \
+            airootfs/etc/systemd/system/display-manager.service
+
+      - name: Build ISO
+        run: |
+          mkdir -p /tmp/jake-out /tmp/jake-work
+          mkarchiso -v -w /tmp/jake-work -o /tmp/jake-out .
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jakelinux-iso
+          path: /tmp/jake-out/*.iso
+          retention-days: 30
+          if-no-files-found: error

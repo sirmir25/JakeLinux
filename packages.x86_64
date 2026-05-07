@@ -1,0 +1,103 @@
+# Base system
+base
+linux
+linux-firmware
+linux-firmware-marvell
+amd-ucode
+intel-ucode
+mkinitcpio
+mkinitcpio-archiso
+
+# Boot
+grub
+efibootmgr
+syslinux
+
+# Pacman / keyring
+archlinux-keyring
+
+# Network
+networkmanager
+
+# Audio (required by GNOME/mutter)
+pipewire
+pipewire-pulse
+wireplumber
+
+# Wayland
+wayland
+xorg-xwayland
+
+# GNOME minimal desktop
+gnome-shell
+gnome-session
+gnome-settings-daemon
+gdm
+mutter
+gnome-terminal
+nautilus
+
+# Fonts (required by pango/mutter)
+ttf-dejavu
+noto-fonts
+
+# Core system utilities
+polkit
+sudo
+bash
+nano
+less
+curl
+wget
+git
+python
+python-pip
+
+# === PENTESTING TOOLS ===
+
+# Network scanning & recon
+nmap
+masscan
+netcat
+traceroute
+whois
+bind
+
+# Web application testing
+sqlmap
+nikto
+gobuster
+ffuf
+
+# Password cracking
+hashcat
+john
+
+# Brute force / credential testing
+hydra
+
+# Exploitation framework
+metasploit
+exploitdb
+
+# Wireless attacks
+aircrack-ng
+kismet
+
+# Packet analysis / sniffing
+wireshark-qt
+tcpdump
+ettercap
+
+# Reverse engineering / binary analysis
+radare2
+ghidra
+binwalk
+
+# OSINT
+theharvester
+
+# Post-exploitation / AD tools
+impacket
+responder
+crackmapexec
